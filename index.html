@@ -372,6 +372,48 @@ select#attendance-status{cursor:pointer;}
 .face-note{font-size:12px;color:var(--sub-text);line-height:1.5;margin-top:8px}
 .face-match-status{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:13px;background:var(--accent-soft)}
 @media(max-width:640px){.face-attendance-grid{grid-template-columns:1fr}.face-preview{max-height:260px}}
+
+/* UP IT SERVICES — polished enterprise UI layer */
+:root{
+  --radius:18px;
+  --accent:#2563eb;
+  --accent-dark:#1d4ed8;
+}
+.container{max-width:1180px;border:1px solid rgba(255,255,255,.52);box-shadow:0 28px 80px rgba(2,6,23,.34);}
+.topbar{padding:18px 26px;background:linear-gradient(120deg,#081426 0%,#12356b 58%,#2563eb 100%);}
+.topbar .logo,.lhp-logo{box-shadow:0 8px 22px rgba(0,0,0,.18);}
+.panel{padding-left:clamp(14px,2.5vw,30px);padding-right:clamp(14px,2.5vw,30px);}
+.welcome-card,.analytics-box,.chart-card,.stat-card{border-color:rgba(148,163,184,.22);box-shadow:0 10px 28px rgba(15,23,42,.075);}
+.welcome-card{padding:22px;gap:18px;}
+.stat-card{border-radius:16px;padding:18px 14px;}
+button{box-shadow:0 4px 12px rgba(37,99,235,.12);}
+button:focus-visible,.header-user:focus-visible{outline:3px solid rgba(96,165,250,.7);outline-offset:3px;}
+/* Profile menu is anchored to the user chip, not clipped by the header. */
+.header-user{position:relative;z-index:30;}
+.dropdown-panel{position:absolute;top:calc(100% + 12px);right:0;width:min(340px,calc(100vw - 24px));max-height:min(78vh,620px);overflow-y:auto;z-index:1000;border-radius:18px;background:var(--card-bg);border:1px solid var(--border);box-shadow:0 22px 60px rgba(2,6,23,.28);backdrop-filter:blur(22px);}
+.dp-head{padding:18px;background:linear-gradient(135deg,var(--accent-soft),var(--card-bg));}
+.dp-head .avatar{width:58px;height:58px;border-radius:17px;box-shadow:0 6px 18px rgba(37,99,235,.2);}
+.dp-head .dp-name{font-size:15px;line-height:1.35;word-break:break-word;}
+.dp-head .dp-id{margin-top:3px;word-break:break-word;}
+.dp-body{padding:12px 18px;}
+.dp-row{align-items:flex-start;padding:9px 0;gap:14px;}
+.dp-row .k{min-width:94px;}
+.dp-row .v{max-width:62%;overflow-wrap:anywhere;}
+.dp-actions{padding:12px 18px 18px;border-top:1px solid var(--border);}
+.dp-actions button{min-height:40px;border-radius:11px;}
+.profile-role{display:inline-flex;align-items:center;margin-top:6px;padding:4px 9px;border-radius:20px;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.45px;text-transform:uppercase;}
+.dp-photo-hint{font-size:10.5px;color:var(--sub-text);margin-top:4px;}
+@media(max-width:600px){
+  .container{border-radius:0;}
+  .topbar{padding:13px 14px;}
+  .topbar-right{gap:8px;}
+  .dropdown-panel{position:fixed;top:68px;right:12px;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 84px);}
+  .welcome-card{padding:16px;}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important;}
+}
+
 </style>
 <!-- face-api is loaded with CDN fallback when Face Attendance is opened -->
 </head>
@@ -846,7 +888,7 @@ select#attendance-status{cursor:pointer;}
     <div id="face-operator-dashboard" class="hidden">
       <div class="analytics-box">
         <div class="analytics-title">📸 Live Face Attendance Operator</div>
-        <p class="face-note">Ek baar mein ek employee ko camera ke saamne laayein. Match hone par naam/Employee ID confirm karke attendance mark karein. Fixed centre ke 100m radius aur GPS accuracy ki checking hogi.</p>
+        <p class="face-note">Ek baar mein ek employee ko camera ke saamne laayein. Match hone par naam/Employee ID confirm karke kisi bhi location se attendance mark karein. Current GPS location attendance ke saath save hogi.</p>
         <div class="face-attendance-grid">
           <div><label>Live Camera</label><video id="operator-face-video" class="face-preview" autoplay muted playsinline></video></div>
           <div><label>Captured Live Photo</label><canvas id="operator-face-canvas" class="face-preview"></canvas></div>
@@ -892,17 +934,17 @@ select#attendance-status{cursor:pointer;}
       <div class="tab-content" id="tab-faceattendance">
         <div class="analytics-box">
           <div class="analytics-title">📍 Fixed Office / Exam Centre Geofence</div>
-          <p class="face-note">Centre ke latitude/longitude yahan save karein. Employee aur Admin Face Attendance dono ke liye 100 metre radius enforce hoga.</p>
+          <p class="face-note">Ye centre coordinates normal GPS attendance ke liye hain. Face Attendance Operator/Admin ab kisi bhi location se attendance mark kar sakte hain; unki current GPS location record hogi.</p>
           <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
             <div class="form-group"><label for="geofence-lat">Centre Latitude</label><input id="geofence-lat" type="number" step="any" placeholder="e.g. 28.5355"></div>
             <div class="form-group"><label for="geofence-lon">Centre Longitude</label><input id="geofence-lon" type="number" step="any" placeholder="e.g. 77.3910"></div>
           </div>
           <div class="face-actions"><button class="btn-success" type="button" onclick="saveOfficeGeofence(event)">💾 Save Centre Location</button><button class="btn-secondary" type="button" onclick="loadOfficeGeofence(event)">↻ Load Saved Location</button></div>
-          <div id="geofence-config-status" class="face-match-status" role="status">Centre location not loaded yet. Save latitude and longitude to enable attendance.</div>
+          <div id="geofence-config-status" class="face-match-status" role="status">Centre coordinates are optional for Face Attendance; live device GPS is recorded.</div>
         </div>
         <div class="analytics-box">
           <div class="analytics-title">📸 Admin Face Attendance (optional)</div>
-          <p class="face-note">Employee ko portal mein login karne ki zaroorat nahi. Camera se ek live face capture hoga; registered employee photos se match hoga. Match ke baad us employee ki attendance mark hogi. Sirf authorized admin use karein.</p>
+          <p class="face-note">Employee ko portal mein login karne ki zaroorat nahi. Camera se live face capture hoga; registered employee photos se match hoga. Match ke baad kisi bhi location se attendance mark hogi aur current GPS location save hogi. Sirf authorized admin use karein.</p>
           <div class="face-attendance-grid">
             <div><label>Live Camera</label><video id="admin-face-live-video" class="face-preview" autoplay muted playsinline></video></div>
             <div><label>Captured Photo</label><canvas id="admin-face-capture-canvas" class="face-preview"></canvas></div>
@@ -1308,7 +1350,7 @@ select#attendance-status{cursor:pointer;}
   </div>
 
   <div class="site-footer">
-    <div>Attendance Management Portal · <b>Version 4.3 Face Operator</b></div>
+    <div>Attendance Management Portal · <b>Version 4.4 Face Operator</b></div>
     <div class="foot-line">© 2026 UPENDRA BAIS</div>
     <div class="foot-line">Powered by Google Sheets</div>
   </div>
@@ -1353,17 +1395,59 @@ const DEFAULT_PASSWORD = "@2026";
 function getDesignation(empId){ return empId === "EDU/1023" ? "TL" : "Network Administrator"; }
 
 let currentUser = null;
+const AUTH_SESSION_KEY = "upit_attendance_active_session_v1";
+function saveAuthSession(user, team){
+  try{
+    if (!user || !user.id) return;
+    localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ user, team: team || [], savedAt: Date.now() }));
+  }catch(err){ console.warn("Could not save login session:", err); }
+}
+function clearAuthSession(){
+  try{ localStorage.removeItem(AUTH_SESSION_KEY); }catch(err){ console.warn("Could not clear login session:", err); }
+}
+function restoreAuthSession(){
+  let saved;
+  try{ saved = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || "null"); }catch(err){ clearAuthSession(); return; }
+  if (!saved || !saved.user || !saved.user.id || !saved.user.role) return;
+  const user = saved.user;
+  // Restore only the session identity/profile; never store or restore a password.
+  if (user.role === "admin"){
+    currentUser = user;
+    setHeaderUser(currentUser.name || "Administrator", currentUser.photo || null);
+    showScreen("admin-dashboard");
+    fetchAdminReport();
+    fetchAllProfiles();
+  }else if (user.role === "faceoperator"){
+    currentUser = user;
+    setHeaderUser(currentUser.name || currentUser.id, currentUser.photo || null);
+    showScreen("face-operator-dashboard");
+    resetOperatorMatchUI();
+    startOperatorCamera();
+  }else if (user.role === "employee" || user.role === "tl"){
+    loginSuccess(user.id, user, user.role, saved.team || []);
+  }else{
+    clearAuthSession();
+  }
+}
 let faceCameraStream = null;
 let adminFaceCameraStream = null;
 let officeGeofence = null;
 let adminFaceBusy = false;
 let faceMatchPassedForUser = "";
 let faceModelsLoaded = false;
+// Prefer the actively maintained browser bundle and its matching model files.
+// Keep legacy face-api.js endpoints as fallbacks for restricted networks.
 const FACE_MODEL_URLS = [
+  "/vendor/face-api/models",
+  "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model",
+  "https://unpkg.com/@vladmandic/face-api@1.7.15/model",
   "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@master/weights",
   "https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights"
 ];
 const FACE_API_SCRIPT_URLS = [
+  "/vendor/face-api/face-api.js",
+  "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js",
+  "https://unpkg.com/@vladmandic/face-api@1.7.15/dist/face-api.js",
   "https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/build/face-api.min.js",
   "https://unpkg.com/face-api.js@0.22.2/build/face-api.min.js",
   "https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/build/face-api.min.js"
@@ -1492,37 +1576,73 @@ function toggleNotifDropdown(e){
   if (!panel.classList.contains("hidden")) renderNotifDropdown();
 }
 
+function escapeProfileHTML(value){
+  return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+function getProfileValue(profile, keys, fallback){
+  for (const key of keys){
+    const value = profile && profile[key];
+    if (value !== undefined && value !== null && String(value).trim() !== "") return value;
+  }
+  return fallback || "Not set";
+}
 function renderProfileDropdown(){
   const panel = document.getElementById("profile-dropdown");
-  if (!currentUser) { panel.innerHTML = ""; return; }
+  if (!panel) return;
+  if (!currentUser){ panel.innerHTML = ""; return; }
+
   const p = allProfiles[currentUser.id] || {};
-  if (currentUser.role === "admin") {
+  const name = currentUser.name || p.name || currentUser.id || "User";
+  const photo = currentUser.photo || p.photoUrl || p.photo || "";
+  const role = currentUser.role === "admin" ? "Administrator" :
+    currentUser.role === "tl" ? "Team Leader" : "Employee";
+
+  if (currentUser.role === "admin"){
     panel.innerHTML = `
-      <div class="dp-head"><div class="avatar" id="dp-avatar-admin">A</div><div><div class="dp-name">Administrator</div><div class="dp-id">Admin Console</div></div></div>
-      <div class="dp-actions"><button class="btn-logout" onclick="logout(event)">🚪 Logout</button></div>`;
+      <div class="dp-head">
+        <div class="avatar" id="dp-avatar-admin">A</div>
+        <div><div class="dp-name">${escapeProfileHTML(name)}</div>
+        <div class="dp-id">UP IT SERVICES · Admin Console</div>
+        <span class="profile-role">Administrator</span></div>
+      </div>
+      <div class="dp-body">
+        <div class="dp-row"><span class="k">Account</span><span class="v">System Administrator</span></div>
+        <div class="dp-row"><span class="k">Access</span><span class="v">Full Dashboard</span></div>
+      </div>
+      <div class="dp-actions"><button class="btn-logout" onclick="logout(event)">↪ Logout</button></div>`;
     return;
   }
+
+  const fields = [
+    ["Designation", getProfileValue(p,["designation"],currentUser.designation || "--")],
+    ["Department", getProfileValue(p,["department","departmentName","dept"],"General")],
+    ["Mobile", getProfileValue(p,["mobile","phone","contact"],"Not set")],
+    ["Email", getProfileValue(p,["email","emailAddress"],"Not set")],
+    ["Joining Date", getProfileValue(p,["joiningDate","joining_date","dateOfJoining"],"Not set")],
+    ["Date of Birth", getProfileValue(p,["dob","dateOfBirth","birthDate"],"Not set")]
+  ];
   panel.innerHTML = `
     <div class="dp-head">
-      <div class="avatar" id="dp-avatar-emp">${(currentUser.name||"?").charAt(0).toUpperCase()}</div>
-      <div><div class="dp-name">${currentUser.name}</div><div class="dp-id">${currentUser.id}</div></div>
+      <div class="avatar" id="dp-avatar-emp">${escapeProfileHTML(name.charAt(0).toUpperCase())}</div>
+      <div style="min-width:0;flex:1">
+        <div class="dp-name">${escapeProfileHTML(name)}</div>
+        <div class="dp-id">Employee ID: ${escapeProfileHTML(currentUser.id)}</div>
+        <span class="profile-role">${escapeProfileHTML(role)}</span>
+        <div class="dp-photo-hint">Your account profile</div>
+      </div>
     </div>
     <div class="dp-body">
-      <div class="dp-row"><span class="k">Designation</span><span class="v">${currentUser.designation || "--"}</span></div>
-      <div class="dp-row"><span class="k">Department</span><span class="v">${p.department || "General"}</span></div>
-      <div class="dp-row"><span class="k">Mobile</span><span class="v">${p.mobile || "Not set"}</span></div>
-      <div class="dp-row"><span class="k">Email</span><span class="v">${p.email || "Not set"}</span></div>
-      <div class="dp-row"><span class="k">Joining Date</span><span class="v">${p.joiningDate || "Not set"}</span></div>
-      <div class="dp-row"><span class="k">Date of Birth</span><span class="v">${p.dob || "Not set"}</span></div>
+      ${fields.map(([label,value]) => `<div class="dp-row"><span class="k">${escapeProfileHTML(label)}</span><span class="v">${escapeProfileHTML(value)}</span></div>`).join("")}
     </div>
     <div class="dp-actions">
-      <button class="btn-orange" onclick="openEditProfile(event)">✏️ Edit My Profile</button>
-      <button class="btn-outline" onclick="openChangePassword(event)">🔑 Change Password</button>
-      <button class="btn-logout" onclick="logout(event)">🚪 Logout</button>
+      <button class="btn-orange" onclick="openEditProfile(event)">✎ Edit My Profile</button>
+      <button class="btn-outline" onclick="openChangePassword(event)">♙ Change Password</button>
+      <button class="btn-logout" onclick="logout(event)">↪ Logout</button>
     </div>`;
-  setAvatar(document.getElementById("dp-avatar-emp"), currentUser.name, currentUser.photo);
+  setAvatar(document.getElementById("dp-avatar-emp"), name, photo);
 }
-
 function openEditProfile(e){
   if (e) e.stopPropagation();
   document.getElementById("profile-dropdown").classList.add("hidden");
@@ -1562,8 +1682,10 @@ function saveMyProfile(e){
     .then(res => res.json())
     .then(data => {
       if (data && data.success === false) throw new Error(data.error || "Could not save profile.");
-      allProfiles[currentUser.id] = data.profile || payload;
+      allProfiles[currentUser.id] = Object.assign({}, allProfiles[currentUser.id] || {}, data.profile || payload);
       renderProfileInfoGrid();
+      const profileMenu = document.getElementById("profile-dropdown");
+      if (profileMenu && !profileMenu.classList.contains("hidden")) renderProfileDropdown();
       statusDiv.innerText = "Profile saved successfully.";
       statusDiv.className = "status success";
       hideFullLoader();
@@ -1677,6 +1799,7 @@ function logout(e){
   stopFaceCamera(); stopAdminFaceCamera(); stopOperatorCamera(); faceMatchPassedForUser = "";
   if(operatorResetTimer){clearTimeout(operatorResetTimer);operatorResetTimer=null;}
   currentUser = null;
+  clearAuthSession();
   document.getElementById("username").value = "";
   document.getElementById("password").value = "";
   document.getElementById("login-status").className = "status hidden";
@@ -1783,7 +1906,8 @@ async function handleLogin(e){
       return;
     }
     if (data && data.success && data.role === "faceoperator") {
-      currentUser = { id: userInp, name: (data.profile && data.profile.name) || userInp, role: "faceoperator" };
+      currentUser = { id: userInp, name: (data.profile && data.profile.name) || userInp, role: "faceoperator", photo: (data.profile && (data.profile.photoUrl || data.profile.photo)) || "" };
+      saveAuthSession(currentUser, []);
       setHeaderUser(currentUser.name, null);
       showScreen("face-operator-dashboard");
       resetOperatorMatchUI();
@@ -1792,7 +1916,8 @@ async function handleLogin(e){
       return;
     }
     if (data && data.success && data.role === "admin") {
-      currentUser = { id: userInp, name: (data.profile && data.profile.name) || "Administrator", role: "admin" };
+      currentUser = { id: userInp, name: (data.profile && data.profile.name) || "Administrator", role: "admin", photo: (data.profile && (data.profile.photoUrl || data.profile.photo)) || "" };
+      saveAuthSession(currentUser, []);
       setHeaderUser(currentUser.name, null);
       showScreen("admin-dashboard");
       fetchAdminReport();
@@ -1816,6 +1941,7 @@ async function handleLogin(e){
     // Legacy fallback (backend unreachable/not upgraded yet).
     if (userInp.toLowerCase() === "admin" && passInp === "admin123") {
       currentUser = { id: "ADMIN", name: "Administrator", role: "admin" };
+      saveAuthSession(currentUser, []);
       setHeaderUser(currentUser.name, null);
       showScreen("admin-dashboard");
       fetchAdminReport();
@@ -1845,6 +1971,7 @@ function renderProfileInfoGrid(){
 }
 
 function loginSuccess(empId, profile, role, team){
+  profile = profile && typeof profile === "object" ? profile : {};
   stopFaceCamera(); faceMatchPassedForUser = "";
   const faceStatus = document.getElementById("face-match-status");
   if (faceStatus) faceStatus.textContent = "Please open camera and capture your face. Face match is required for Present attendance.";
@@ -1859,6 +1986,7 @@ function loginSuccess(empId, profile, role, team){
     photo: ""
   };
   allProfiles[matchedKey] = profile;
+  saveAuthSession(currentUser, team || []);
   setHeaderUser(currentUser.name, "");
   fetchEmployeePhoto(currentUser.id);
 
@@ -1950,7 +2078,7 @@ async function loadFaceApiLibrary(){
       } catch (err) { failures.push(err.message || String(err)); }
     }
     faceApiLibraryPromise = null;
-    throw new Error("Face matching library download nahi ho paayi. Internet/CDN access check karein; ad-blocker ya firewall CDN block kar sakta hai. Details: " + failures.join(" | "));
+    throw new Error("Face matching library load nahi ho paayi. Internet connection check karein. Agar CDN block ho raha hai to site ke /vendor/face-api/ folder me face-api.js bundle rakhkar local loading enable karein. Details: " + failures.join(" | "));
   })();
   return faceApiLibraryPromise;
 }
@@ -1972,7 +2100,7 @@ async function ensureFaceModels(){
       modelFailures.push(baseUrl + ": " + (err.message || String(err)));
     }
   }
-  throw new Error("Face matching models download nahi hue. Internet connection, firewall aur CDN access check karein. Details: " + modelFailures.join(" | "));
+  throw new Error("Face matching model files load nahi hue. Internet/CDN access check karein aur ensure karein ki face-api library aur model files ek hi compatible package version ke hon. Details: " + modelFailures.join(" | "));
 }
 async function startFaceCamera(e){
   if (e) e.preventDefault();
@@ -2061,10 +2189,15 @@ async function startOperatorCamera(e){
   if(e)e.preventDefault();
   if(!currentUser||currentUser.role!=="faceoperator"){setOperatorStatus("Face Operator login required.","error");return;}
   try{
-    await ensureFaceModels();stopOperatorCamera();
-    operatorCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Camera access ke liye HTTPS aur browser permission zaroori hai.");
+    stopOperatorCamera();
+    operatorCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"},width:{ideal:640},height:{ideal:480}},audio:false});
     const v=document.getElementById("operator-face-video");v.srcObject=operatorCameraStream;await v.play();
-    resetOperatorMatchUI();setOperatorStatus("Camera ready. Employee ko frame mein rakhein, phir Capture & Match dabayein.","info");
+    resetOperatorMatchUI();
+    setOperatorStatus("Camera live hai. Face ko frame mein rakhein. Face matching models background mein load ho rahe hain…","info");
+    // Camera preview should work even when a third-party CDN is temporarily blocked.
+    try{await ensureFaceModels();setOperatorStatus("Camera aur Face Matching ready. Capture & Match dabayein.","success");}
+    catch(modelErr){setOperatorStatus("Camera ready hai, lekin Face Matching library/models load nahi hue. Netlify par /vendor/face-api/ assets upload karein ya CDN access allow karein. " + (modelErr.message||""),"error");}
   }catch(err){setOperatorStatus(err.message||"Camera start nahi hua. HTTPS aur camera permission check karein.","error");}
 }
 function stopOperatorCamera(){if(operatorCameraStream){operatorCameraStream.getTracks().forEach(t=>t.stop());operatorCameraStream=null;}const v=document.getElementById("operator-face-video");if(v)v.srcObject=null;}
@@ -2074,23 +2207,24 @@ async function captureOperatorFace(e){
   if(!currentUser||currentUser.role!=="faceoperator"){setOperatorStatus("Face Operator login required.","error");return;}
   operatorBusy=true;const btn=document.getElementById("operator-capture-btn");btn.disabled=true;
   try{
-    if(!officeGeofence){const gr=await fetch(`${API_URL}?action=getOperatorGeofence&operatorId=${encodeURIComponent(currentUser.id)}`);const gd=await gr.json();if(gd.success&&gd.configured)officeGeofence={lat:Number(gd.latitude),lon:Number(gd.longitude),radius:100};}
-    if(!officeGeofence)throw new Error("Admin ne abhi fixed centre location configure nahi ki hai.");
-    // Server validates the configured 100m geofence again when attendance is saved.
+    await ensureFaceModels();
+    // Face Operator attendance is allowed from any location; live GPS is recorded for the attendance log.
     const video=document.getElementById("operator-face-video");if(!operatorCameraStream||!video.videoWidth)throw new Error("Camera ready nahi hai. Open / Restart Camera dabayein.");
     const canvas=document.getElementById("operator-face-canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
-    const pos=await getBrowserPosition();if(pos.coords.accuracy>50)throw new Error(`GPS accuracy ${Math.round(pos.coords.accuracy)}m hai. Better GPS signal ke saath retry karein.`);
+    const pos=await getBrowserPosition();
     operatorLastGps={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:Math.round(pos.coords.accuracy)};
     setOperatorStatus("Live photo capture ho gayi. Employee profile photos se match kar rahe hain…","info");
     const options=new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.5});
     const live=await faceapi.detectSingleFace(canvas,options).withFaceLandmarks().withFaceDescriptor();
     if(!live)throw new Error("Live photo mein face detect nahi hua. Face ko seedha camera ki taraf rakhein.");
-    const profRes=await fetch(`${API_URL}?action=getAllProfiles`);const profData=await profRes.json();const profiles=profData.profiles||{};const ids=Object.keys(profiles).filter(id=>String(id).trim());
+    const profRes=await fetch(`${API_URL}?action=getAllProfiles`);if(!profRes.ok)throw new Error("Apps Script se employee profiles load nahi hui (HTTP "+profRes.status+").");
+    const profData=await profRes.json();if(!profData.success)throw new Error(profData.error||"Apps Script employee profiles return nahi kar raha.");
+    const profiles=profData.profiles||{};const ids=Object.keys(profiles).filter(id=>String(id).trim());
     if(!ids.length) throw new Error("Employees sheet mein employee records nahi mile. Pehle employee IDs/Names add karein.");
     let best=null,checked=0;
     for(let i=0;i<ids.length;i++){
       const empId=ids[i];setOperatorStatus(`Matching profiles… ${i+1}/${ids.length}: ${empId}`,"info");
-      try{const pr=await fetch(`${API_URL}?action=getPhotoData&empId=${encodeURIComponent(empId)}`);const pd=await pr.json();if(!pd.success||!pd.dataUrl)continue;
+      try{const pr=await fetch(`${API_URL}?action=getPhotoData&empId=${encodeURIComponent(empId)}`);if(!pr.ok)continue;const pd=await pr.json();if(!pd.success||!pd.dataUrl)continue;
         const img=new Image();img.src=pd.dataUrl;await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("Photo load failed"));});
         const ref=await faceapi.detectSingleFace(img,options).withFaceLandmarks().withFaceDescriptor();if(!ref)continue;
         const distance=faceapi.euclideanDistance(live.descriptor,ref.descriptor);checked++;if(!best||distance<best.distance)best={empId,name:profiles[empId]?.name||profiles[empId]?.Name||empId,distance};
@@ -2111,7 +2245,7 @@ async function markOperatorMatchedAttendance(e){
     const d=await adminApiPost({action:"faceOperatorAttendance",operatorId:currentUser.id,empId:operatorMatchedEmployee.empId,name:operatorMatchedEmployee.name,latitude:operatorLastGps.latitude,longitude:operatorLastGps.longitude,accuracy:operatorLastGps.accuracy,faceDistance:operatorMatchedEmployee.distance});
     if(!d.success)throw new Error(d.error||"Attendance save nahi hui.");
     setOperatorStatus(d.alreadyMarked?`${operatorMatchedEmployee.name} ki aaj ki attendance pehle se marked hai.`:`${operatorMatchedEmployee.name} (${operatorMatchedEmployee.empId}) ki attendance successfully mark ho gayi.`,d.alreadyMarked?"info":"success");
-    document.getElementById("operator-face-result").textContent=`GPS location recorded · Centre se ${d.distanceMetres}m.`;
+    document.getElementById("operator-face-result").textContent=`GPS location saved: ${operatorLastGps.latitude.toFixed(6)}, ${operatorLastGps.longitude.toFixed(6)} (±${operatorLastGps.accuracy}m).`;
     document.getElementById("operator-matched-card").classList.add("hidden");
     operatorResetTimer=setTimeout(()=>{resetOperatorMatchUI();if(operatorCameraStream){setOperatorStatus("10 seconds complete. Next employee ke liye camera ready hai.","info");}else startOperatorCamera();},10000);
   }catch(err){setOperatorStatus(err.message||"Attendance save failed.","error");btn.disabled=false;}
@@ -2152,20 +2286,19 @@ async function saveOfficeGeofence(e){
     const d=await adminApiPost({action:"saveGeofence",adminId:currentUser.id,latitude:lat,longitude:lon,radius:100});
     if(!d.success)throw new Error(d.error||"Save failed.");
     officeGeofence={lat,lon,radius:100};
-    document.getElementById("geofence-config-status").textContent=`Centre saved: ${lat}, ${lon} · Fixed radius 100 metres.`;
-    setAdminFaceStatus("Centre location save ho gayi. Ab 100m radius ke andar se attendance mark ho sakti hai.","success");
+    document.getElementById("geofence-config-status").textContent=`Centre saved: ${lat}, ${lon} · Used by regular GPS attendance.`;
+    setAdminFaceStatus("Centre location save ho gayi. Face Attendance kisi bhi location se ho sakti hai.","success");
   }catch(err){document.getElementById("geofence-config-status").textContent=err.message;}
 }
 async function startAdminFaceCamera(e){
   if(e)e.preventDefault();
   if(!currentUser||currentUser.role!=="admin"){setAdminFaceStatus("Admin login required.","error");return;}
-  if(!officeGeofence){await loadOfficeGeofence();if(!officeGeofence){setAdminFaceStatus("Pehle fixed centre latitude/longitude save karein.","error");return;}}
   try{
     await ensureFaceModels();stopAdminFaceCamera();
     adminFaceCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
     const v=document.getElementById("admin-face-live-video");v.srcObject=adminFaceCameraStream;
     document.getElementById("admin-face-match-btn").disabled=false;
-    setAdminFaceStatus("Camera ready. Ek employee ko frame mein rakhein aur Capture, Match & Mark Attendance dabayein.","info");
+    setAdminFaceStatus("Camera ready. Kisi bhi location se employee ko frame mein rakhein aur Capture, Match & Mark Attendance dabayein. GPS location record hogi.","info");
   }catch(err){setAdminFaceStatus(err.message||"Camera start nahi hua. HTTPS aur camera permission check karein.","error");}
 }
 function stopAdminFaceCamera(){if(adminFaceCameraStream){adminFaceCameraStream.getTracks().forEach(t=>t.stop());adminFaceCameraStream=null;}const v=document.getElementById("admin-face-live-video");if(v)v.srcObject=null;const b=document.getElementById("admin-face-match-btn");if(b)b.disabled=true;}
@@ -2174,16 +2307,12 @@ function getBrowserPosition(){return new Promise((resolve,reject)=>{if(!navigato
 async function captureAndMatchAnyEmployee(e){
   if(e)e.preventDefault();if(adminFaceBusy)return;
   if(!currentUser||currentUser.role!=="admin"){setAdminFaceStatus("Admin login required.","error");return;}
-  if(!officeGeofence){setAdminFaceStatus("Pehle fixed centre location save karein.","error");return;}
   const btn=document.getElementById("admin-face-match-btn");adminFaceBusy=true;btn.disabled=true;
   const result=document.getElementById("admin-face-match-result");result.textContent="";
   try{
     const video=document.getElementById("admin-face-live-video");if(!adminFaceCameraStream||!video.videoWidth)throw new Error("Pehle Open Admin Camera dabayein.");
     const canvas=document.getElementById("admin-face-capture-canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
-    const pos=await getBrowserPosition();const lat=pos.coords.latitude,lon=pos.coords.longitude,accuracy=Math.round(pos.coords.accuracy);
-    const distance=distanceMetres(officeGeofence.lat,officeGeofence.lon,lat,lon);
-    if(accuracy>50)throw new Error(`GPS accuracy ${accuracy}m hai. Accurate location (50m ya better) ke saath dobara try karein.`);
-    if(distance>100)throw new Error(`Centre se ${Math.round(distance)}m door hain. Attendance ke liye fixed centre ke 100m radius mein hona zaroori hai.`);
+    const pos=await getBrowserPosition();
     setAdminFaceStatus("Live photo capture ho gayi. Employee profiles aur photos se match kar rahe hain…","info");
     const options=new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.5});
     const live=await faceapi.detectSingleFace(canvas,options).withFaceLandmarks().withFaceDescriptor();
@@ -2205,11 +2334,10 @@ async function captureAndMatchAnyEmployee(e){
       }catch(ignore){missing++;}
     }
     if(!best||best.distance>0.48)throw new Error(`Kisi employee ka reliable face match nahi mila. Checked ${checked} profile photo(s). Clear registered photo aur lighting check karein.`);
-    const finalPos=await getBrowserPosition();const finalDistance=distanceMetres(officeGeofence.lat,officeGeofence.lon,finalPos.coords.latitude,finalPos.coords.longitude);
-    if(finalPos.coords.accuracy>50||finalDistance>100)throw new Error("Attendance submit karne se pehle GPS verify nahi hua. 100m radius ke andar dobara try karein.");
+    const finalPos=await getBrowserPosition();
     const d=await adminApiPost({action:"adminFaceAttendance",adminId:currentUser.id,empId:best.empId,name:best.name,latitude:finalPos.coords.latitude,longitude:finalPos.coords.longitude,accuracy:Math.round(finalPos.coords.accuracy),faceDistance:best.distance});
     if(!d.success)throw new Error(d.error||"Attendance save nahi hui.");
-    result.textContent=`Matched: ${best.name} (${best.empId}) · Match score distance ${best.distance.toFixed(3)} · GPS centre se ${Math.round(finalDistance)}m.`;
+    result.textContent=`Matched: ${best.name} (${best.empId}) · Face distance ${best.distance.toFixed(3)} · GPS: ${Number(finalPos.coords.latitude).toFixed(6)}, ${Number(finalPos.coords.longitude).toFixed(6)} (±${Math.round(finalPos.coords.accuracy)}m).`;
     setAdminFaceStatus(d.alreadyMarked?`${best.name} ki aaj ki attendance pehle se marked hai.`:`${best.name} (${best.empId}) ki Present attendance successfully mark ho gayi.`,d.alreadyMarked?"info":"success");
     if(typeof fetchAdminReport==="function")fetchAdminReport();
   }catch(err){setAdminFaceStatus(err.message||"Face attendance failed.","error");}
@@ -2456,7 +2584,13 @@ function fetchEmployeePhoto(empId){
     .then(res => res.json())
     .then(data => {
       const photoUrl = data && (data.photoUrl || data.url);
-      if (photoUrl) { currentUser.photo = photoUrl; setAvatar(document.getElementById("emp-avatar"), currentUser.name, photoUrl); setHeaderUser(currentUser.name, photoUrl); }
+      if (photoUrl) {
+        currentUser.photo = photoUrl;
+        setAvatar(document.getElementById("emp-avatar"), currentUser.name, photoUrl);
+        setHeaderUser(currentUser.name, photoUrl);
+        const profileMenu = document.getElementById("profile-dropdown");
+        if (profileMenu && !profileMenu.classList.contains("hidden")) renderProfileDropdown();
+      }
     })
     .catch(() => {});
 }
@@ -2692,6 +2826,11 @@ function fetchAllProfiles(){
     .then(res => res.json())
     .then(data => {
       allProfiles = (data && data.profiles) || {};
+      if (currentUser && currentUser.role !== "admin" && allProfiles[currentUser.id]) {
+        renderProfileInfoGrid();
+        const profileMenu = document.getElementById("profile-dropdown");
+        if (profileMenu && !profileMenu.classList.contains("hidden")) renderProfileDropdown();
+      }
       const teamTab = document.getElementById("tab-teams");
       if (teamTab && !teamTab.classList.contains("hidden")) populateTeamManagementUI();
       const totalEl = document.getElementById("stat-total");
@@ -4502,6 +4641,10 @@ document.getElementById("hamburger-btn").addEventListener("click", () => {
   const actions = document.querySelector(".admin-actions");
   if (actions) actions.scrollIntoView({ behavior:"smooth", block:"center" });
 });
+
+// Keep the signed-in dashboard visible after browser refresh/reopen.
+// The session ends only when the user presses the explicit Logout button.
+restoreAuthSession();
 </script>
 </body>
 </html>
